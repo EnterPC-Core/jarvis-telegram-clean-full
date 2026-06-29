@@ -7424,12 +7424,10 @@ def _startup_check():
         probe_text, probe_err = api_chat([{'role': 'user', 'content': 'ping'}], temperature=0.2)
         with open(os.environ.get('TELEGRAM_BRIDGE_LOG_PATH', os.path.join(os.environ.get('JARVIS_WORKSPACE_DIR', '/opt/render/project/src/runtime'), 'telegram_bridge.log')), 'a', encoding='utf-8') as lf:
             lf.write(f'{now_iso()} startup ai_probe ok={bool(probe_text)} err={probe_err!r} text={probe_text!r}\n')
-    except Exception as e:
-        try:
-            with open(os.environ.get('TELEGRAM_BRIDGE_LOG_PATH', os.path.join(os.environ.get('JARVIS_WORKSPACE_DIR', '/opt/render/project/src/runtime'), 'telegram_bridge.log')), 'a', encoding='utf-8') as lf:
-                lf.write(f'{now_iso()} startup ai_probe exception: {type(e).__name__}: {e}\n')
-        except Exception:
-            pass
+    try:
+        tg_call('sendMessage', {'chat_id': str(ALLOWED_CHAT), 'text': '✅ Clean bot started'})
+    except Exception:
+        pass
 
 
 def _safe_run_handle_message(msg):
